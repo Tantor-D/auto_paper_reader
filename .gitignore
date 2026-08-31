@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Zotero 管理的只读 PDF 库
+# 本项目不版本控制论文 PDF。
+papers/
+
+# 最终论文笔记与配图
+# 笔记实际路径：deep_paper_notes/<related_path>/<file_stem>.md
+# 图片实际路径：deep_paper_notes/A_all_pics/<file_stem>/*
+deep_paper_notes/**/*.md
+deep_paper_notes/A_all_pics/
+
+# 旧版/个人实验笔记目录
+paper_notes_own/
+
+# PDF 文本、manifest、草稿、lint 等中间产物
+tmp/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 编辑器临时文件
+*.swp
+*.swo
+*~
