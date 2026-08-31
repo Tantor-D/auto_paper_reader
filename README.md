@@ -16,6 +16,138 @@ Agent 就会自动在 `papers/` 中定位 PDF，使用 `default_prompt.md`，为
 
 `papers/` 是论文 PDF 的只读事实来源；项目自身只管理工作规则、默认 prompt 和相关工具配置。生成的论文笔记、图片及中间产物默认不提交到 Git。
 
+## 30 秒了解
+
+这是一个面向 **Zotero 论文库 + AI coding agent** 的论文精读工作区，而不是一个需要单独启动的桌面应用或 Web 服务。
+
+它主要提供三样东西：
+
+1. **稳定的论文入口**：Zotero 和 Attanger 将 PDF 整理到 `papers/`；
+2. **统一的阅读标准**：`default_prompt.md` 规定每篇笔记应该解释哪些内容、写到什么深度；
+3. **自动的文件管理规则**：`AGENTS.md` 告诉 Agent 去哪里找论文、把笔记和图片存在哪里，以及如何进行核对。
+
+因此，这个仓库本身更像一个“AI 论文阅读工作台”：你在支持项目级指令和 subagent 的 Agent 环境中打开仓库，然后用自然语言提出阅读请求即可。
+
+### 一句话工作流
+
+```text
+把 Zotero/Attanger 的 PDF 目录指向 papers/
+→ 在 Agent 中打开本项目
+→ 说“请阅读 xxx 这篇论文”
+→ 到 deep_paper_notes/ 查看笔记和图片
+```
+
+### 输入与输出
+
+| 类型 | 内容 | 默认位置 |
+| --- | --- | --- |
+| 输入 | Zotero/Attanger 管理的论文 PDF | `papers/<related_path>/<file_stem>.pdf` |
+| 阅读规则 | 默认写作 prompt | `default_prompt.md` |
+| Agent 规则 | 定位、委派、保存和校验约定 | `AGENTS.md` |
+| 最终输出 | 一篇中文 Markdown 精读笔记 | `deep_paper_notes/<related_path>/<file_stem>.md` |
+| 最终图片 | 笔记实际引用的论文图表 | `deep_paper_notes/A_all_pics/<file_stem>/` |
+| 中间产物 | 抽取文本、草稿、manifest、lint 等 | `tmp/` |
+
+## 适合谁
+
+本项目适合以下使用方式：
+
+- 已经用 Zotero 管理论文，希望 AI 直接读取现有附件；
+- 希望每篇笔记都有统一结构，而不是每次临时编写 prompt；
+- 认为普通论文摘要过于官方，希望看到更直白的背景、方法流程和具体示例；
+- 希望笔记中保留可核对的数字、公式、图表和论文位置；
+- 使用 Markdown 或 Obsidian 管理长期知识库；
+- 希望 PDF 留在 Zotero 的管理流程中，而笔记和图片采用独立、稳定的目录结构。
+
+如果你只想临时总结一个网页摘要，或者不需要保存 Markdown 文件，本项目可能显得过重。
+
+## 使用前需要什么
+
+### 必需条件
+
+- 一个能够读取本地项目文件、遵循 `AGENTS.md` 并写入工作区的 AI coding agent；
+- 至少一篇可读取的 PDF；
+- PDF 位于本项目的 `papers/` 目录或其子目录中；
+- 项目根目录保留 `AGENTS.md` 和 `default_prompt.md`。
+
+### 推荐但非必需
+
+- Zotero：管理论文条目、元数据、标签、引用和附件入口；
+- Attanger：把 Zotero 附件重命名并整理到 `papers/`；
+- Obsidian 或其他 Markdown 编辑器：阅读和检索生成的笔记；
+- 支持 subagent 的 Agent 环境：一篇论文交给一个独立上下文处理，降低内容混淆风险。
+
+不使用 Zotero 或 Attanger 也能使用本项目：只需手动把 PDF 放入 `papers/`。但手动放入后仍应保持文件名和目录稳定，并把 `papers/` 当作只读目录。
+
+## 5 分钟快速开始
+
+如果暂时不配置 Zotero，可以先用一篇 PDF 验证完整流程：
+
+1. 克隆或下载本项目；
+2. 将一篇 PDF 放到 `papers/`，例如：
+
+   ```text
+   papers/LLM/example_paper.pdf
+   ```
+
+3. 在支持项目级 Agent 指令的环境中打开项目根目录；
+4. 输入：
+
+   ```text
+   请阅读 papers/LLM/example_paper.pdf
+   ```
+
+5. 等待 Agent 完成全文读取、写作和校验；
+6. 打开最终笔记：
+
+   ```text
+   deep_paper_notes/LLM/example_paper.md
+   ```
+
+7. 如果笔记引用了论文图表，可在这里找到：
+
+   ```text
+   deep_paper_notes/A_all_pics/example_paper/
+   ```
+
+确认流程正常后，再按照后文说明把 Zotero + Attanger 接入 `papers/`。
+
+## 一个完整例子
+
+假设 Attanger 将论文保存为：
+
+```text
+papers/LLM/Foundation_Model/2025_example_foundation_model.pdf
+```
+
+你只需要说：
+
+```text
+请阅读 2025_example_foundation_model 这篇论文
+```
+
+Agent 会自动：
+
+1. 在 `papers/` 中找到唯一匹配的 PDF；
+2. 读取 `default_prompt.md`；
+3. 委派独立 subagent 阅读论文正文和附录；
+4. 核对关键公式、实验数字和图表；
+5. 将最终笔记保存为：
+
+   ```text
+   deep_paper_notes/LLM/Foundation_Model/2025_example_foundation_model.md
+   ```
+
+6. 将最终引用的图片保存为：
+
+   ```text
+   deep_paper_notes/A_all_pics/2025_example_foundation_model/
+   ```
+
+7. 将抽取文本、草稿和校验结果留在 `tmp/`。
+
+整个过程中，Agent 不会修改原始 PDF。
+
 ## 项目结构
 
 ```text
@@ -400,6 +532,71 @@ Git 默认忽略：
 - 系统和编辑器临时文件。
 
 如果未来需要提交某一篇笔记，可使用 `git add -f <笔记路径>` 强制添加，或者在 `.gitignore` 中为该文件增加例外规则。
+
+## 这个项目会做什么、不会做什么
+
+### 会做
+
+- 从 `papers/` 中定位用户指定的论文；
+- 阅读论文正文和相关附录，而不是只看摘要；
+- 使用 `default_prompt.md` 生成结构统一的中文笔记；
+- 用具体例子解释抽象方法；
+- 整理关键公式、训练流程、实验数字、消融和局限；
+- 抽取并保存最终实际引用的论文图表；
+- 区分论文事实、作者解释和笔记作者的推断；
+- 在保存前检查笔记结构、数字、图片路径和可读性。
+
+### 不会做
+
+- 不会修改、移动、重命名或删除 `papers/` 中的 PDF；
+- 不会自动修改 Zotero 数据库或 `zotero.sqlite`；
+- 不会把只读了摘要的内容冒充为完整精读；
+- 不会为论文没有报告的参数和实验结果自行补值；
+- 不会默认覆盖带 `_my_own`、`_draft` 等后缀的人工笔记；
+- 不会在单篇阅读请求中扫描整个 PDF 库；
+- 不会保证所有扫描版、加密 PDF 或严重损坏的 PDF 都能成功解析。
+
+## 常见问题
+
+### 这是 Zotero 插件吗？
+
+不是。Attanger 才是安装在 Zotero 中的插件。本项目是一个供 AI Agent 使用的本地工作区，通过 `papers/` 读取 Attanger 管理的 linked files。
+
+### 必须安装 Zotero 和 Attanger 吗？
+
+不是。你可以直接把 PDF 手动放入 `papers/`。Zotero + Attanger 的作用是让长期论文收集、命名和目录管理更自动化。
+
+### 为什么不直接读取 Zotero 的 `storage/`？
+
+Zotero 的内部 stored-file 目录通常以 item key 组织，不适合作为人类可读的项目目录，而且不应由外部工具随意修改。Attanger 的 linked-file 方式可以让 PDF 保持清晰、稳定的路径，同时仍由 Zotero 提供访问入口。
+
+### 为什么 `papers/` 被 Git 忽略？
+
+论文 PDF 通常体积较大，并可能受版权或同步策略限制。它们继续由 Zotero、云盘或你自己的备份方式管理，Git 只保存本项目的规则、prompt 和说明文件。
+
+### 为什么笔记和图片也默认被 Git 忽略？
+
+生成的笔记和图片属于个人知识库内容，数量可能很多。默认忽略可以避免仓库迅速膨胀或意外公开私人笔记。如果希望版本控制某篇笔记，可以使用 `git add -f <路径>`，或修改 `.gitignore`。
+
+### 可以不用 Obsidian 吗？
+
+可以。笔记使用标准 Markdown 图片语法，不依赖 Obsidian 专有的 `![[...]]` 语法，可以用 VS Code、Typora、MarkText、GitHub-compatible renderer 或其他 Markdown 工具查看。
+
+### 只给论文标题，Agent 能找到 PDF 吗？
+
+Agent 会在 `papers/` 中只读查找。只有一个可信匹配时会自动继续；如果有多个同名或相近结果，则应先让用户确认，避免读错论文。
+
+### PDF 已经有笔记了怎么办？
+
+Agent 会先检查默认目标文件。完整且符合当前 prompt 时不会无意义重写；内容不足时会在保留有价值人工内容的前提下补充。名称不同的人工版本默认不会被覆盖。
+
+### PDF 是扫描版或解析失败怎么办？
+
+Agent 应明确报告失败页面和证据缺口。如果无法可靠读取正文，不应根据标题或摘要猜出一篇“完整笔记”。必要时需要提供带文本层的 PDF 或先进行 OCR。
+
+### 可以换自己的 prompt 吗？
+
+可以。你可以修改 `default_prompt.md` 作为长期默认，也可以在某次请求中明确指定其他 prompt。单次明确要求优先于默认设置。
 
 ## 官方参考资料
 
